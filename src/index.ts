@@ -59,48 +59,7 @@ bot.onSlashCommand("help", async (handler, { channelId }) => {
   await handler.sendMessage(channelId, helpMessage);
 });
 
-// /start command - initiate game start (no longer requires tip)
-bot.onSlashCommand("start", async (handler, { channelId, userId }) => {
-  // Check if game already exists
-  const existingGame = await getActiveGameByChannel(channelId);
-  if (existingGame) {
-    await handler.sendMessage(
-      channelId,
-      `**Game already active!**\n\nUse \`/status\` to see current state or \`/claim <amount>\` to challenge the king.`
-    );
-    return;
-  }
-
-  // Mark this channel as ready for first claim
-  pendingStarts.set(channelId, {
-    smartAccountAddress: "",
-    timestamp: Date.now(),
-  });
-
-  await handler.sendMessage(
-    channelId,
-    `\`\`\`
-═══════════════════════════════════════════════
-        ██████╗ ███████╗ █████╗ ██████╗ ██╗   ██╗
-        ██╔══██╗██╔════╝██╔══██╗██╔══██╗╚██╗ ██╔╝
-        ██████╔╝█████╗  ███████║██║  ██║ ╚████╔╝
-        ██╔══██╗██╔══╝  ██╔══██║██║  ██║  ╚██╔╝
-        ██║  ██║███████╗██║  ██║██████╔╝   ██║
-        ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝    ╚═╝
-═══════════════════════════════════════════════
-            ⚔️  GAME READY  ⚔️
-
-Game initialized! Use \`/claim <amount>\` to set
-the first bid and become king.
-
-Example: \`/claim 10\` to bid 10 USDC
-
-═══════════════════════════════════════════════
-\`\`\``
-  );
-});
-
-// /claim command - claim crown with USDC via interaction request
+// /claim command - start game or claim crown with USDC via interaction request
 bot.onSlashCommand("claim", async (handler, { channelId, userId, args }) => {
   // Parse amount from args
   if (args.length === 0) {
@@ -128,18 +87,27 @@ bot.onSlashCommand("claim", async (handler, { channelId, userId, args }) => {
   // Check if game exists
   const existingGame = await getActiveGameByChannel(channelId);
 
-  // If no game exists, check if channel is pending start
-  if (!existingGame) {
-    const pendingStart = pendingStarts.get(channelId);
-    if (!pendingStart) {
-      await handler.sendMessage(
-        channelId,
-        `**No game active!**\n\nUse \`/start\` to begin a new game.`
-      );
-      return;
-    }
+  // Get smart account address (needed for both cases)
+  const smartAccountAddress = await getSmartAccountFromUserId(bot, {
+    userId,
+  });
 
-    // This will be the first claim - game will start
+  if (!smartAccountAddress) {
+    await handler.sendMessage(
+      channelId,
+      `**Error:** Could not get your smart account address. Please try again.`
+    );
+    return;
+  }
+
+  // If no game exists, start a new game
+  if (!existingGame) {
+    // Mark channel as having a pending start
+    pendingStarts.set(channelId, {
+      smartAccountAddress,
+      timestamp: Date.now(),
+    });
+
     // Encode USDC transfer call
     const transferData = encodeFunctionData({
       abi: USDC_ABI,
@@ -152,18 +120,6 @@ bot.onSlashCommand("claim", async (handler, { channelId, userId, args }) => {
       channelId,
       `**Starting game with ${amountNum} USDC!**\n\nApprove the transaction below to become the first king.`
     );
-
-    const smartAccountAddress = await getSmartAccountFromUserId(bot, {
-      userId,
-    });
-
-    if (!smartAccountAddress) {
-      await handler.sendMessage(
-        channelId,
-        `**Error:** Could not get your smart account address. Please try again.`
-      );
-      return;
-    }
 
     // Create interaction request
     await handler.sendInteractionRequest(channelId, {
@@ -189,7 +145,7 @@ bot.onSlashCommand("claim", async (handler, { channelId, userId, args }) => {
     return;
   }
 
-  // Game exists - validate claim amount
+  // Game exists - validate claim amount BEFORE sending transaction
   const minBid =
     existingGame.currentBid * (1 + existingGame.minIncrementPercent / 100);
 
@@ -198,7 +154,7 @@ bot.onSlashCommand("claim", async (handler, { channelId, userId, args }) => {
       channelId,
       `**Bid too low!**\n\nMinimum bid: ${formatUSDC(
         minBid
-      )} USDC\nYour bid: ${amountNum} USDC`
+      )} USDC\nYour bid: ${amountNum} USDC\n\nYou need to bid at least ${existingGame.minIncrementPercent}% more than the current bid.`
     );
     return;
   }
@@ -231,7 +187,7 @@ bot.onSlashCommand("claim", async (handler, { channelId, userId, args }) => {
             to: USDC_ADDRESS,
             value: "0",
             data: transferData,
-            signerWallet: userId,
+            signerWallet: smartAccountAddress,
           },
         },
       },
@@ -247,7 +203,7 @@ bot.onSlashCommand("status", async (handler, { channelId }) => {
     await handler.sendMessage(
       channelId,
       "**No active game in this channel**\n\n" +
-        "Use `/start` to begin a new game!"
+        "Use `/claim <amount>` to start a new game!\n\nExample: `/claim 10` to start with 10 USDC"
     );
     return;
   }

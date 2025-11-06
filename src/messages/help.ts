@@ -9,15 +9,15 @@ export const helpMessage = `\`\`\`
 ═══════════════════════════════════════════════
 
   HOW TO PLAY:
-  • /start to initialize game
-  • /claim <amount> with USDC to bid
+  • /claim <amount> to start or claim
+  • First player sets initial bid
   • Each claim must be 20% more
   • Timer resets to 10min each claim
   • Last king standing wins pot!
+  • 5% royalty paid to previous king
 
   COMMANDS:
-  /start       → Start new game
-  /claim <amt> → Claim crown with USDC
+  /claim <amt> → Start game or claim crown
   /status      → Current game status
   /help        → This message
 

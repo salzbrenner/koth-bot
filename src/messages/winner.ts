@@ -20,5 +20,5 @@ export function winnerMessage(
 \`\`\`
 <@${kingAddress}> wins the pot! 🎉
 
-Start a new game with \`/start\` and \`/claim\` to play!`
+Start a new game with \`/claim <amount>\`!`
 }

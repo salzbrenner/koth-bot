@@ -23,11 +23,16 @@ export async function monitorGames(
 
         // Check if timer has expired
         if (now >= timerEnd) {
-            console.log(`Game ${game.id} timer expired. Ending game...`)
+            console.log(`[MONITOR] Game ${game.id} timer expired. Ending game...`)
+            console.log(`[MONITOR] Game details: channel=${game.channelId}, winner=${game.currentKing}, pot=${formatUSDC(game.pot)} USDC`)
 
             // Payout the pot to the winner
             try {
-                console.log(`Paying out ${formatUSDC(game.pot)} USDC to winner ${game.currentKing}`)
+                console.log(`[PAYOUT] Initiating payout for game ${game.id}`)
+                console.log(`[PAYOUT] Recipient: ${game.currentKing}`)
+                console.log(`[PAYOUT] Amount: ${formatUSDC(game.pot)} USDC (${game.pot} wei)`)
+                console.log(`[PAYOUT] Bot address: ${appAddress}`)
+                console.log(`[PAYOUT] USDC contract: ${USDC_ADDRESS}`)
 
                 const hash = await execute(viemClient, {
                     address: appAddress,
@@ -41,15 +46,32 @@ export async function monitorGames(
                     }]
                 })
 
-                console.log(`Payout transaction sent: ${hash}`)
+                console.log(`[PAYOUT] Transaction submitted: ${hash}`)
+                console.log(`[PAYOUT] Waiting for confirmation...`)
 
                 // Wait for transaction to be mined
                 const { waitForTransactionReceipt } = await import('viem/actions')
-                await waitForTransactionReceipt(viemClient, { hash })
+                const receipt = await waitForTransactionReceipt(viemClient, { hash })
 
-                console.log(`Payout transaction confirmed: ${hash}`)
+                console.log(`[PAYOUT] ✅ SUCCESS - Transaction confirmed`)
+                console.log(`[PAYOUT] Receipt:`)
+                console.log(`[PAYOUT]   Transaction Hash: ${receipt.transactionHash}`)
+                console.log(`[PAYOUT]   Block Number: ${receipt.blockNumber}`)
+                console.log(`[PAYOUT]   Gas Used: ${receipt.gasUsed.toString()}`)
+                console.log(`[PAYOUT]   Status: ${receipt.status}`)
+                console.log(`[PAYOUT]   To: ${game.currentKing}`)
+                console.log(`[PAYOUT]   Amount: ${formatUSDC(game.pot)} USDC (${game.pot} wei)`)
             } catch (error) {
-                console.error(`Failed to payout pot for game ${game.id}:`, error)
+                console.error(`[PAYOUT] ❌ FAILED - Could not payout pot for game ${game.id}`)
+                console.error(`[PAYOUT] Error details:`, error)
+                console.error(`[PAYOUT] Game info: channel=${game.channelId}, winner=${game.currentKing}, pot=${formatUSDC(game.pot)} USDC`)
+
+                // Log specific error types
+                if (error instanceof Error) {
+                    console.error(`[PAYOUT] Error message: ${error.message}`)
+                    console.error(`[PAYOUT] Error stack:`, error.stack)
+                }
+
                 // Continue to announce winner even if payout fails
             }
 

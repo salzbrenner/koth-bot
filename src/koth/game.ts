@@ -46,7 +46,13 @@ export async function attemptClaim(
 
     // Send royalty to previous king via USDC transfer
     try {
-        console.log(`Sending ${royalty} USDC royalty to previous king ${game.currentKing}`)
+        console.log(`[ROYALTY] Initiating royalty payment for game ${game.id}`)
+        console.log(`[ROYALTY] Previous king: ${game.currentKing}`)
+        console.log(`[ROYALTY] New claimer: ${userId}`)
+        console.log(`[ROYALTY] Royalty amount: ${royalty} wei (${ROYALTY_PERCENT}% of ${amount} wei)`)
+        console.log(`[ROYALTY] Bot address: ${appAddress}`)
+        console.log(`[ROYALTY] USDC contract: ${USDC_ADDRESS}`)
+
         const hash = await execute(viemClient, {
             address: appAddress,
             account: viemClient.account,
@@ -59,14 +65,32 @@ export async function attemptClaim(
             }]
         })
 
-        console.log(`Royalty payment transaction: ${hash}`)
+        console.log(`[ROYALTY] Transaction submitted: ${hash}`)
+        console.log(`[ROYALTY] Waiting for confirmation...`)
 
         // Wait for confirmation
         const { waitForTransactionReceipt } = await import('viem/actions')
-        await waitForTransactionReceipt(viemClient, { hash })
-        console.log(`Royalty payment confirmed`)
+        const receipt = await waitForTransactionReceipt(viemClient, { hash })
+
+        console.log(`[ROYALTY] ✅ SUCCESS - Royalty payment confirmed`)
+        console.log(`[ROYALTY] Receipt:`)
+        console.log(`[ROYALTY]   Transaction Hash: ${receipt.transactionHash}`)
+        console.log(`[ROYALTY]   Block Number: ${receipt.blockNumber}`)
+        console.log(`[ROYALTY]   Gas Used: ${receipt.gasUsed.toString()}`)
+        console.log(`[ROYALTY]   Status: ${receipt.status}`)
+        console.log(`[ROYALTY]   To: ${game.currentKing}`)
+        console.log(`[ROYALTY]   Amount: ${royalty} wei`)
     } catch (error) {
-        console.error('Failed to send royalty payment:', error)
+        console.error(`[ROYALTY] ❌ FAILED - Could not send royalty payment`)
+        console.error(`[ROYALTY] Error details:`, error)
+        console.error(`[ROYALTY] Game info: gameId=${game.id}, previousKing=${game.currentKing}, royalty=${royalty} wei`)
+
+        // Log specific error types
+        if (error instanceof Error) {
+            console.error(`[ROYALTY] Error message: ${error.message}`)
+            console.error(`[ROYALTY] Error stack:`, error.stack)
+        }
+
         return {
             success: false,
             reason: 'Failed to send royalty payment to previous king',

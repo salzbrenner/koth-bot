@@ -6,12 +6,8 @@ const commands = [
         description: 'Get help with bot commands',
     },
     {
-        name: 'start',
-        description: 'Start a new King of the Hill game',
-    },
-    {
         name: 'claim',
-        description: 'Claim the crown with USDC (e.g. /claim 10)',
+        description: 'Start game or claim crown with USDC (e.g. /claim 10)',
     },
     {
         name: 'status',

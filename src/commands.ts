@@ -7,7 +7,7 @@ const commands = [
     },
     {
         name: 'claim',
-        description: 'Start game or claim crown with USDC (e.g. /claim 10)',
+        description: 'Claim crown (/claim for min bid, or /claim <amount>)',
     },
     {
         name: 'status',

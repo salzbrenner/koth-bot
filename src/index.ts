@@ -354,7 +354,7 @@ bot.onInteractionResponse(async (handler, event) => {
         )
       );
     } else {
-      const claimResult = await attemptClaim(existingGame, userId, amountNum);
+      const claimResult = await attemptClaim(existingGame, userId, amountNum, bot.viem, bot.appAddress);
 
       if (!claimResult.success) {
         await handler.sendMessage(
@@ -368,6 +368,11 @@ bot.onInteractionResponse(async (handler, event) => {
       const timeRemaining = formatTimeRemaining(game.timerEnd);
       const minNextBid = game.currentBid * (1 + game.minIncrementPercent / 100);
 
+      // Show royalty payment in message if applicable
+      const royaltyMessage = claimResult.royaltyPaid
+        ? `\n\n💰 Royalty paid: ${formatUSDC(claimResult.royaltyPaid)} USDC to previous king`
+        : '';
+
       await handler.sendMessage(
         channelId,
         newKingMessage(
@@ -376,7 +381,7 @@ bot.onInteractionResponse(async (handler, event) => {
           formatUSDC(game.pot),
           timeRemaining,
           formatUSDC(minNextBid)
-        )
+        ) + royaltyMessage
       );
     }
   } catch (error) {

@@ -13,6 +13,22 @@ const commands = [
         name: 'status',
         description: 'Show current King of the Hill game status',
     },
+    {
+        name: 'test_help',
+        description: '[TEST] Preview help message styling',
+    },
+    {
+        name: 'test_ready',
+        description: '[TEST] Preview ready-to-start message styling',
+    },
+    {
+        name: 'test_started',
+        description: '[TEST] Preview game-started message styling',
+    },
+    {
+        name: 'test_status',
+        description: '[TEST] Preview status message styling',
+    },
 ] as const satisfies PlainMessage<SlashCommand>[]
 
 export default commands

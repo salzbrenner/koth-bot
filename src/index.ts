@@ -26,16 +26,29 @@ export const bot = await makeTownsBot(
 bot.onSlashCommand("help", async (handler, { channelId }) => {
   await handler.sendMessage(
     channelId,
-    "**King of the Hill Bot**\n\n" +
-      "**How to Play:**\n" +
-      "• Use `/start` then tip me ETH to start a game\n" +
-      "• Tip me to claim the crown (must be 20% more)\n" +
-      "• Timer resets to 10 minutes on each claim\n" +
-      "• Last king standing when timer expires wins the pot!\n\n" +
-      "**Commands:**\n" +
-      "• `/start` - Start a new game (then tip to set initial bid)\n" +
-      "• `/status` - Show current game status\n" +
-      "• `/help` - Show this message"
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "           ██╗  ██╗ ██████╗ ████████╗██╗  ██╗\n" +
+    "           ██║ ██╔╝██╔═══██╗╚══██╔══╝██║  ██║\n" +
+    "           █████╔╝ ██║   ██║   ██║   ███████║\n" +
+    "           ██╔═██╗ ██║   ██║   ██║   ██╔══██║\n" +
+    "           ██║  ██╗╚██████╔╝   ██║   ██║  ██║\n" +
+    "           ╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝\n" +
+    "═══════════════════════════════════════════════\n" +
+    "\n" +
+    "  HOW TO PLAY:\n" +
+    "  • /start then tip ETH to begin\n" +
+    "  • Tip to claim crown (20% more)\n" +
+    "  • Timer resets to 10min each claim\n" +
+    "  • Last king standing wins pot!\n" +
+    "\n" +
+    "  COMMANDS:\n" +
+    "  /start  → Start new game\n" +
+    "  /status → Current game status\n" +
+    "  /help   → This message\n" +
+    "\n" +
+    "═══════════════════════════════════════════════\n" +
+    "```"
   );
 });
 
@@ -74,9 +87,18 @@ bot.onSlashCommand("start", async (handler, { channelId, userId }) => {
 
   await handler.sendMessage(
     channelId,
-    `**👑 Ready to start King of the Hill!**\n\n` +
-      `<@${userId}> Tip me ETH to set the initial bid and start the game.\n\n` +
-      `⏱️ You have 5 minutes to tip, or this will expire.`
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "        ██████╗ ███████╗ █████╗ ██████╗ ██╗   ██╗\n" +
+    "        ██╔══██╗██╔════╝██╔══██╗██╔══██╗╚██╗ ██╔╝\n" +
+    "        ██████╔╝█████╗  ███████║██║  ██║ ╚████╔╝ \n" +
+    "        ██╔══██╗██╔══╝  ██╔══██║██║  ██║  ╚██╔╝  \n" +
+    "        ██║  ██║███████╗██║  ██║██████╔╝   ██║   \n" +
+    "        ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝    ╚═╝   \n" +
+    "═══════════════════════════════════════════════\n" +
+    "```\n" +
+    `<@${userId}> **TIP ME ETH** to set initial bid!\n\n` +
+    `⏱️ You have **5 minutes** or this expires.`
   );
 });
 
@@ -98,12 +120,27 @@ bot.onSlashCommand("status", async (handler, { channelId }) => {
 
   await handler.sendMessage(
     channelId,
-    `**👑 KING OF THE HILL**\n\n` +
-      `**Current King:** <@${game.currentKing}>\n` +
-      `**Paid:** ${formatETH(game.currentBid)} ETH\n` +
-      `**Pot:** ${formatETH(game.pot)} ETH\n` +
-      `**Timer:** ${timeRemaining} ⏱️\n\n` +
-      `💡 **Tip me at least ${formatETH(minBid)} ETH to claim the crown!**`
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "     ██████╗██╗   ██╗██████╗ ██████╗ ███████╗███╗   ██╗████████╗\n" +
+    "    ██╔════╝██║   ██║██╔══██╗██╔══██╗██╔════╝████╗  ██║╚══██╔══╝\n" +
+    "    ██║     ██║   ██║██████╔╝██████╔╝█████╗  ██╔██╗ ██║   ██║   \n" +
+    "    ██║     ██║   ██║██╔══██╗██╔══██╗██╔══╝  ██║╚██╗██║   ██║   \n" +
+    "    ╚██████╗╚██████╔╝██║  ██║██║  ██║███████╗██║ ╚████║   ██║   \n" +
+    "     ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝   \n" +
+    "                      👑 KING 👑\n" +
+    "═══════════════════════════════════════════════\n" +
+    "\n" +
+    `  KING    ${game.currentKing.slice(0, 12)}...\n` +
+    `  PAID    ${formatETH(game.currentBid)} ETH\n` +
+    `  POT     ${formatETH(game.pot)} ETH\n` +
+    `  TIMER   ${timeRemaining} ⏱️\n` +
+    "\n" +
+    "───────────────────────────────────────────────\n" +
+    `  💰 TIP ${formatETH(minBid)} ETH TO CLAIM CROWN\n` +
+    "═══════════════════════════════════════════════\n" +
+    "```\n" +
+    `<@${game.currentKing}> is the current king!`
   );
 });
 
@@ -175,14 +212,132 @@ bot.onTip(async (handler, event) => {
 
   await handler.sendMessage(
     channelId,
-    `**👑 KING OF THE HILL STARTED!**\n\n` +
-      `**Current King:** <@${game.currentKing}>\n` +
-      `**Paid:** ${formatETH(game.currentBid)} ETH\n` +
-      `**Pot:** ${formatETH(game.pot)} ETH\n` +
-      `**Timer:** ${timeRemaining} ⏱️\n\n` +
-      `💡 **Tip me at least ${formatETH(minNextBid)} ETH to claim the crown!**`
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "     ██████╗  █████╗ ███╗   ███╗███████╗\n" +
+    "    ██╔════╝ ██╔══██╗████╗ ████║██╔════╝\n" +
+    "    ██║  ███╗███████║██╔████╔██║█████╗  \n" +
+    "    ██║   ██║██╔══██║██║╚██╔╝██║██╔══╝  \n" +
+    "    ╚██████╔╝██║  ██║██║ ╚═╝ ██║███████╗\n" +
+    "     ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝\n" +
+    "           🎮 STARTED! 🎮\n" +
+    "═══════════════════════════════════════════════\n" +
+    "\n" +
+    `  KING    ${game.currentKing.slice(0, 12)}...\n` +
+    `  PAID    ${formatETH(game.currentBid)} ETH\n` +
+    `  POT     ${formatETH(game.pot)} ETH\n` +
+    `  TIMER   ${timeRemaining} ⏱️\n` +
+    "\n" +
+    "───────────────────────────────────────────────\n" +
+    `  💰 TIP ${formatETH(minNextBid)} ETH TO CLAIM CROWN\n` +
+    "═══════════════════════════════════════════════\n" +
+    "```\n" +
+    `<@${game.currentKing}> is the first king! Good luck!`
   );
 });
+
+// ========== TEST COMMANDS FOR STYLING ==========
+bot.onSlashCommand("test_help", async (handler, { channelId }) => {
+  await handler.sendMessage(
+    channelId,
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "           ██╗  ██╗ ██████╗ ████████╗██╗  ██╗\n" +
+    "           ██║ ██╔╝██╔═══██╗╚══██╔══╝██║  ██║\n" +
+    "           █████╔╝ ██║   ██║   ██║   ███████║\n" +
+    "           ██╔═██╗ ██║   ██║   ██║   ██╔══██║\n" +
+    "           ██║  ██╗╚██████╔╝   ██║   ██║  ██║\n" +
+    "           ╚═╝  ╚═╝ ╚═════╝    ╚═╝   ╚═╝  ╚═╝\n" +
+    "═══════════════════════════════════════════════\n" +
+    "\n" +
+    "  HOW TO PLAY:\n" +
+    "  • /start then tip ETH to begin\n" +
+    "  • Tip to claim crown (20% more)\n" +
+    "  • Timer resets to 10min each claim\n" +
+    "  • Last king standing wins pot!\n" +
+    "\n" +
+    "  COMMANDS:\n" +
+    "  /start  → Start new game\n" +
+    "  /status → Current game status\n" +
+    "  /help   → This message\n" +
+    "\n" +
+    "═══════════════════════════════════════════════\n" +
+    "```"
+  );
+});
+
+bot.onSlashCommand("test_ready", async (handler, { channelId, userId }) => {
+  await handler.sendMessage(
+    channelId,
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "        ██████╗ ███████╗ █████╗ ██████╗ ██╗   ██╗\n" +
+    "        ██╔══██╗██╔════╝██╔══██╗██╔══██╗╚██╗ ██╔╝\n" +
+    "        ██████╔╝█████╗  ███████║██║  ██║ ╚████╔╝ \n" +
+    "        ██╔══██╗██╔══╝  ██╔══██║██║  ██║  ╚██╔╝  \n" +
+    "        ██║  ██║███████╗██║  ██║██████╔╝   ██║   \n" +
+    "        ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝    ╚═╝   \n" +
+    "═══════════════════════════════════════════════\n" +
+    "```\n" +
+    `<@${userId}> **TIP ME ETH** to set initial bid!\n\n` +
+    `⏱️ You have **5 minutes** or this expires.`
+  );
+});
+
+bot.onSlashCommand("test_started", async (handler, { channelId, userId }) => {
+  await handler.sendMessage(
+    channelId,
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "     ██████╗  █████╗ ███╗   ███╗███████╗\n" +
+    "    ██╔════╝ ██╔══██╗████╗ ████║██╔════╝\n" +
+    "    ██║  ███╗███████║██╔████╔██║█████╗  \n" +
+    "    ██║   ██║██╔══██║██║╚██╔╝██║██╔══╝  \n" +
+    "    ╚██████╔╝██║  ██║██║ ╚═╝ ██║███████╗\n" +
+    "     ╚═════╝ ╚═╝  ╚═╝╚═╝     ╚═╝╚══════╝\n" +
+    "           🎮 STARTED! 🎮\n" +
+    "═══════════════════════════════════════════════\n" +
+    "\n" +
+    "  KING    0xb2f87c9E9...\n" +
+    "  PAID    0.0001 ETH\n" +
+    "  POT     0.0001 ETH\n" +
+    "  TIMER   10:00 ⏱️\n" +
+    "\n" +
+    "───────────────────────────────────────────────\n" +
+    "  💰 TIP 0.00012 ETH TO CLAIM CROWN\n" +
+    "═══════════════════════════════════════════════\n" +
+    "```\n" +
+    `<@${userId}> is the first king! Good luck!`
+  );
+});
+
+bot.onSlashCommand("test_status", async (handler, { channelId, userId }) => {
+  await handler.sendMessage(
+    channelId,
+    "```\n" +
+    "═══════════════════════════════════════════════\n" +
+    "     ██████╗██╗   ██╗██████╗ ██████╗ ███████╗███╗   ██╗████████╗\n" +
+    "    ██╔════╝██║   ██║██╔══██╗██╔══██╗██╔════╝████╗  ██║╚══██╔══╝\n" +
+    "    ██║     ██║   ██║██████╔╝██████╔╝█████╗  ██╔██╗ ██║   ██║   \n" +
+    "    ██║     ██║   ██║██╔══██╗██╔══██╗██╔══╝  ██║╚██╗██║   ██║   \n" +
+    "    ╚██████╗╚██████╔╝██║  ██║██║  ██║███████╗██║ ╚████║   ██║   \n" +
+    "     ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═══╝   ╚═╝   \n" +
+    "                      👑 KING 👑\n" +
+    "═══════════════════════════════════════════════\n" +
+    "\n" +
+    "  KING    0xb2f87c9E9...\n" +
+    "  PAID    0.0001 ETH\n" +
+    "  POT     0.0001 ETH\n" +
+    "  TIMER   8:45 ⏱️\n" +
+    "\n" +
+    "───────────────────────────────────────────────\n" +
+    "  💰 TIP 0.00012 ETH TO CLAIM CROWN\n" +
+    "═══════════════════════════════════════════════\n" +
+    "```\n" +
+    `<@${userId}> is the current king!`
+  );
+});
+
 const { jwtMiddleware, handler } = bot.start();
 
 const app = new Hono();

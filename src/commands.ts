@@ -29,6 +29,10 @@ const commands = [
         name: 'test_status',
         description: '[TEST] Preview status message styling',
     },
+    {
+        name: 'test_claim',
+        description: '[TEST] Preview crown claim message styling',
+    },
 ] as const satisfies PlainMessage<SlashCommand>[]
 
 export default commands

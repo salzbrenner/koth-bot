@@ -13,7 +13,7 @@ export const helpMessage = `\`\`\`
   • Or /claim <amount> for higher bid
   • First player sets initial bid
   • Each claim must be 20% more
-  • Timer resets to 10min each claim
+  • Timer resets to 1min each claim
   • Last king standing wins pot!
   • 5% royalty paid to previous king
 
@@ -24,4 +24,4 @@ export const helpMessage = `\`\`\`
   /help        → This message
 
 ═══════════════════════════════════════════════
-\`\`\``
+\`\`\``;

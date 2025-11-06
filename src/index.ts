@@ -38,23 +38,37 @@ console.log("Game monitor started");
 // ========== MAIN COMMANDS ==========
 bot.onSlashCommand("help", (handler, event) => handleHelp(handler, event));
 
-bot.onSlashCommand("claim", (handler, event) => handleClaim(handler, event, bot));
+bot.onSlashCommand("claim", (handler, event) =>
+  handleClaim(handler, event, bot)
+);
 
 bot.onSlashCommand("status", (handler, event) => handleStatus(handler, event));
 
 // Handle interaction responses (transaction confirmations)
-bot.onInteractionResponse((handler, event) => handleInteractionResponse(handler, event, bot));
+bot.onInteractionResponse((handler, event) =>
+  handleInteractionResponse(handler, event, bot)
+);
 
-// ========== TEST COMMANDS FOR STYLING ==========
-bot.onSlashCommand("test_help", (handler, event) => handleTestHelp(handler, event));
+// // ========== TEST COMMANDS FOR STYLING ==========
+bot.onSlashCommand("test_help", (handler, event) =>
+  handleTestHelp(handler, event)
+);
 
-bot.onSlashCommand("test_ready", (handler, event) => handleTestReady(handler, event));
+bot.onSlashCommand("test_ready", (handler, event) =>
+  handleTestReady(handler, event)
+);
 
-bot.onSlashCommand("test_started", (handler, event) => handleTestStarted(handler, event));
+bot.onSlashCommand("test_started", (handler, event) =>
+  handleTestStarted(handler, event)
+);
 
-bot.onSlashCommand("test_status", (handler, event) => handleTestStatus(handler, event));
+bot.onSlashCommand("test_status", (handler, event) =>
+  handleTestStatus(handler, event)
+);
 
-bot.onSlashCommand("test_claim", (handler, event) => handleTestClaim(handler, event));
+bot.onSlashCommand("test_claim", (handler, event) =>
+  handleTestClaim(handler, event)
+);
 
 const { jwtMiddleware, handler } = bot.start();
 

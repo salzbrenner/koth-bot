@@ -25,5 +25,9 @@ export function statusMessage(
   💰 /claim ${minNextBid} TO CLAIM CROWN
 ═══════════════════════════════════════════════
 \`\`\`
-<@${kingAddress}> is the current king!`
+<@${kingAddress}> is the current king!
+
+\`\`\`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`\`\``
 }

@@ -59,10 +59,14 @@ export async function handleInteractionResponse(
 
         console.log(`[onInteractionResponse] USDC transfer confirmed: ${formatUSDC(usdcAmount)} USDC`)
 
-        // Check if there's an existing game
-        const existingGame = await getActiveGameByChannel(channelId)
+        // Use mutex to prevent race conditions when multiple claims happen simultaneously
+        const { gameMutex } = await import('../utils/mutex')
 
-        if (!existingGame) {
+        await gameMutex.runExclusive(channelId, async () => {
+            // Check if there's an existing game (inside mutex to get fresh data)
+            const existingGame = await getActiveGameByChannel(channelId)
+
+            if (!existingGame) {
             // This is the first claim - start the game
             const pendingStart = pendingStarts.get(channelId)
             if (!pendingStart) {
@@ -82,6 +86,10 @@ export async function handleInteractionResponse(
                 amount: amountNum,
             })
 
+            // Record the initial claim
+            const { addClaim } = await import('../db/queries')
+            await addClaim(game.id, userId, amountNum, true)
+
             const timeRemaining = formatTimeRemaining(game.timerEnd)
             const minNextBid = game.currentBid * (1 + game.minIncrementPercent / 100)
 
@@ -96,7 +104,7 @@ export async function handleInteractionResponse(
                 )
             )
         } else {
-            const claimResult = await attemptClaim(existingGame, userId, amountNum, bot.viem, bot.appAddress)
+            const claimResult = await attemptClaim(existingGame, userId, amountNum)
 
             if (!claimResult.success) {
                 // Claim failed but USDC was already transferred - refund the user
@@ -146,11 +154,6 @@ export async function handleInteractionResponse(
             const timeRemaining = formatTimeRemaining(game.timerEnd)
             const minNextBid = game.currentBid * (1 + game.minIncrementPercent / 100)
 
-            // Show royalty payment in message if applicable
-            const royaltyMessage = claimResult.royaltyPaid
-                ? `\n\n💰 Royalty paid: ${formatUSDC(claimResult.royaltyPaid)} USDC to previous king`
-                : ''
-
             await handler.sendMessage(
                 channelId,
                 newKingMessage(
@@ -159,9 +162,10 @@ export async function handleInteractionResponse(
                     formatUSDC(game.pot),
                     timeRemaining,
                     formatUSDC(minNextBid)
-                ) + royaltyMessage
+                )
             )
-        }
+            }
+        }) // End of mutex.runExclusive
     } catch (error) {
         console.error("[onInteractionResponse] Error:", error)
         await handler.sendMessage(

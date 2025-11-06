@@ -1,7 +1,12 @@
 export function winnerMessage(
     kingAddress: string,
-    potAmount: string
+    potAmount: string,
+    royaltiesInfo?: { totalRoyalties: string; recipientCount: number; recipients: string[] }
 ): string {
+    const royaltiesText = royaltiesInfo
+        ? `\n\n💰 **Royalties paid:** ${royaltiesInfo.totalRoyalties} USDC to ${royaltiesInfo.recipients.map(addr => `<@${addr}>`).join(', ')}`
+        : ''
+
     return `\`\`\`
 ═══════════════════════════════════════════════
     ██╗    ██╗██╗███╗   ██╗███╗   ██╗███████╗██████╗
@@ -18,7 +23,11 @@ export function winnerMessage(
 
 ═══════════════════════════════════════════════
 \`\`\`
-<@${kingAddress}> wins the pot! 🎉
+<@${kingAddress}> wins the pot! 🎉${royaltiesText}
 
-Start a new game with \`/claim <amount>\`!`
+Start a new game with \`/claim <amount>\`!
+
+\`\`\`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`\`\``
 }

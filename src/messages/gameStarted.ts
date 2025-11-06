@@ -25,5 +25,9 @@ export function gameStartedMessage(
   💰 /claim ${minNextBid} TO CLAIM CROWN
 ═══════════════════════════════════════════════
 \`\`\`
-<@${kingAddress}> is the first king! Good luck!`
+<@${kingAddress}> is the first king! Good luck!
+
+\`\`\`
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+\`\`\``
 }

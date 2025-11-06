@@ -1,4 +1,4 @@
-import { eq, and } from 'drizzle-orm'
+import { eq, and, asc } from 'drizzle-orm'
 import { db } from './db'
 import { games, claims, pendingClaims } from './schema'
 import { randomUUID } from 'crypto'
@@ -134,6 +134,23 @@ export async function markPendingClaimsProcessed(gameId: string): Promise<void> 
         .update(pendingClaims)
         .set({ processed: true })
         .where(eq(pendingClaims.gameId, gameId))
+}
+
+export async function getGameClaims(gameId: string): Promise<
+    Array<{
+        id: string
+        gameId: string
+        userId: string
+        amount: number
+        successful: boolean
+        timestamp: Date
+    }>
+> {
+    return await db
+        .select()
+        .from(claims)
+        .where(and(eq(claims.gameId, gameId), eq(claims.successful, true)))
+        .orderBy(asc(claims.timestamp))
 }
 
 export async function endGame(gameId: string): Promise<void> {

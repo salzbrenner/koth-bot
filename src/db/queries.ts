@@ -2,6 +2,7 @@ import { eq, and } from 'drizzle-orm'
 import { db } from './db'
 import { games, claims, pendingClaims } from './schema'
 import { randomUUID } from 'crypto'
+import { TIMER_DURATION_MS } from '../koth/game'
 
 export interface Game {
     id: string
@@ -43,7 +44,7 @@ export async function getAllActiveGames(): Promise<Game[]> {
 export async function createGame(params: CreateGameParams): Promise<Game> {
     const id = randomUUID()
     const now = new Date()
-    const timerEnd = new Date(now.getTime() + 10 * 60 * 1000) // 10 minutes from now
+    const timerEnd = new Date(now.getTime() + TIMER_DURATION_MS)
 
     const newGame = {
         id,

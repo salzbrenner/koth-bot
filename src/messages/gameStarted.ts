@@ -17,12 +17,12 @@ export function gameStartedMessage(
 ═══════════════════════════════════════════════
 
   KING    ${kingAddress.slice(0, 12)}...
-  PAID    ${bidAmount} ETH
-  POT     ${potAmount} ETH
+  PAID    ${bidAmount} USDC
+  POT     ${potAmount} USDC
   TIMER   ${timeRemaining} ⏱️
 
 ───────────────────────────────────────────────
-  💰 TIP ${minNextBid} ETH TO CLAIM CROWN
+  💰 /claim ${minNextBid} TO CLAIM CROWN
 ═══════════════════════════════════════════════
 \`\`\`
 <@${kingAddress}> is the first king! Good luck!`

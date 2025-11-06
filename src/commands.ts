@@ -7,7 +7,11 @@ const commands = [
     },
     {
         name: 'start',
-        description: 'Start a new King of the Hill game (then tip to set initial bid)',
+        description: 'Start a new King of the Hill game',
+    },
+    {
+        name: 'claim',
+        description: 'Claim the crown with USDC (e.g. /claim 10)',
     },
     {
         name: 'status',

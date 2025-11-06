@@ -135,3 +135,10 @@ export async function markPendingClaimsProcessed(gameId: string): Promise<void> 
         .set({ processed: true })
         .where(eq(pendingClaims.gameId, gameId))
 }
+
+export async function endGame(gameId: string): Promise<void> {
+    await db.update(games).set({
+        active: false,
+        endedAt: new Date(),
+    }).where(eq(games.id, gameId))
+}

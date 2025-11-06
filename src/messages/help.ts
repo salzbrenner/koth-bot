@@ -9,15 +9,17 @@ export const helpMessage = `\`\`\`
 ═══════════════════════════════════════════════
 
   HOW TO PLAY:
-  • /start then tip ETH to begin
-  • Tip to claim crown (20% more)
+  • /start to initialize game
+  • /claim <amount> with USDC to bid
+  • Each claim must be 20% more
   • Timer resets to 10min each claim
   • Last king standing wins pot!
 
   COMMANDS:
-  /start  → Start new game
-  /status → Current game status
-  /help   → This message
+  /start       → Start new game
+  /claim <amt> → Claim crown with USDC
+  /status      → Current game status
+  /help        → This message
 
 ═══════════════════════════════════════════════
 \`\`\``
